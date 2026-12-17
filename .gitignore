@@ -1,5 +1,6 @@
 build/
 build_*/
+main/online_assets/
 sdkconfig
 sdkconfig.old
 managed_components/
@@ -64,3 +65,7 @@ main/web_ui.h
 # Firmware images can embed protected audio/logo assets.
 release/
 *.bin
+
+# Local archive and retained hardware evidence
+/待清理/
+/本机留存/

@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EVA 网络设置</title>
+<style>
+body{background:black;color:#ff8800;font:16px system-ui;max-width:390px;margin:auto;padding:28px 18px}b{font:bold 21px Georgia;background:#5b7337;border:1px solid;padding:6px}h2{border-bottom:1px solid;padding-bottom:12px}input,button{box-sizing:border-box;width:100%;background:#000;color:inherit;border:1px solid;font:inherit;padding:12px;margin:8px 0 18px}button{background:#e9004d;color:#ffe2ac;font-weight:bold}p{font-size:14px}
+</style><b>EVANGELION</b><h2>网络设置 / WI-FI</h2>
+<form><label>无线网络<input required maxlength="32" autocomplete="off" id="ssid"></label>
+<label>无线密码<input type="password" maxlength="63" autocomplete="off" id="pw"></label>
+<button>保存并连接</button></form><p>仅支持 2.4 GHz 网络。开放网络请留空密码。</p><p id="msg">提交后热点会关闭，请在设备上查看连接结果。</p>
+<script>
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();
+ const msg=document.querySelector('#msg');
+ const ssid=document.querySelector('#ssid').value,password=document.querySelector('#pw').value;
+ const bytes=s=>new TextEncoder().encode(s).length;
+ if(!ssid||bytes(ssid)>32||password&&(bytes(password)<8||bytes(password)>63)){msg.textContent='请检查网络名长度和密码';return}
+ try{let r=await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid,password})});
+ msg.textContent=r.ok?'已提交，请在设备上查看连接结果。':'未提交，请检查网络名称和密码。'}
+ catch{msg.textContent='连接中断，请查看设备提示。'}
+};
+</script></html>

@@ -5,6 +5,18 @@
 
 int main(void)
 {
+    char fallback[96];
+    const char *live = "https://lhttp.qtfm.cn/live/1234/64k.mp3";
+    assert(!eva_radio_backup_url(live, 0, fallback, sizeof(fallback)));
+    assert(eva_radio_backup_url(live, 1, fallback, sizeof(fallback)));
+    assert(!strcmp(fallback, "https://lhttp-hw.qtfm.cn/live/1234/24k.mp3"));
+    assert(eva_radio_backup_url(live, 2, fallback, sizeof(fallback)));
+    assert(!strcmp(fallback, "https://lhttp.qtfm.cn/live/1234/24k.mp3"));
+    assert(!eva_radio_backup_url(live, 3, fallback, sizeof(fallback)));
+    assert(!eva_radio_backup_url(live, 1, fallback, 8));
+    assert(!eva_radio_backup_url("https://lhttp.qtfm.cn/live/1234/64k.mp3?x=1", 1, fallback, sizeof(fallback)));
+    assert(!eva_radio_backup_url("https://lhttp.qtfm.cn.fake/live/1234/64k.mp3", 1, fallback, sizeof(fallback)));
+    assert(!eva_radio_backup_url("https://lhttp.qtfm.cn/live/../64k.mp3", 1, fallback, sizeof(fallback)));
     eva_radio_icy_t state;
     eva_radio_icy_init(&state, 4);
     uint8_t first[] = {1, 2, 3, 4, 1, 9, 8};

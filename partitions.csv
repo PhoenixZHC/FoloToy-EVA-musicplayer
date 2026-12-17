@@ -1,7 +1,7 @@
 # FoloToy EVA Player 自定义分区表(8MB Flash)
-# 音乐独立保存于可写 FAT 分区；完整出厂镜像可预置可删除的普通歌曲文件。
+# 在线版覆盖原 FAT 区，升级前需备份。
 # Name,   Type, SubType, Offset,  Size,     Flags
 nvs,      data, nvs,     0x9000,  0x6000,
 phy_init, data, phy,     0xf000,  0x1000,
-factory,  app,  factory, 0x10000, 0x200000,
-music,    data, fat,     0x210000, 0x5F0000,
+factory,  app,  factory, 0x10000, 0x700000,
+eva_data, data, nvs,     0x710000, 0xf0000,

@@ -1,58 +1,24 @@
-foreach(local_asset IN ITEMS eva_text_assets.c eva_text_assets.h eva_text_buttons.c eva_text_buttons.h eva_font_matisse_14.c eva_font_matisse_20.c eva_font_radio_16.c eva_font_radio_20.c web_ui.h)
-    if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/${local_asset}")
-        message(FATAL_ERROR "Missing locally generated ${local_asset}; run tools/prepare_local_font.ps1 with your own font (see docs/ASSET_PREPARATION.md)")
-    endif()
-endforeach()
-
+if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/online_assets/online.bin")
+    message(FATAL_ERROR "Run .venv/bin/python tools/prepare_online.py first")
+endif()
 idf_component_register(
-    SRCS "main.c"
-         "eva_player.c"
-         "eva_player_frame.c"
-         "eva_player_model.c"
-         "eva_settings.c"
-         "eva_settings_store.c"
-         "eva_radio_catalog.c"
-         "eva_radio_model.c"
-         "eva_radio_view.c"
-         "eva_font_radio_16.c"
-         "eva_font_radio_20.c"
-         "eva_radio_stream.c"
-         "eva_radio_config.c"
-         "eva_radio_player.c"
-         "eva_radio_setup.c"
-         "eva_adpcm.c"
-         "fam1_format.c"
-         "audio_catalog.c"
-         "eva_music_store.c"
-         "eva_wifi.c"
-         "eva_title.c"
-         "eva_clock.c"
-         "eva_track_layout.c"
-         "eva_logo_assets.c"
-         "eva_text_assets.c"
-         "eva_text_buttons.c"
-         "eva_font_matisse_14.c"
-         "eva_font_matisse_20.c"
-         "ui_pixel.c"
-         "ui_pixel_math.c"
-         "demo_display.c"
-         "demo_button.c"
-         "demo_audio.c"
-         "demo_battery.c"
-    INCLUDE_DIRS "."
-    PRIV_REQUIRES esp_timer lwip esp_app_format
-    REQUIRES bsp esp_wifi esp_http_server esp_http_client esp_netif nvs_flash fatfs wear_levelling json esp_audio_codec mbedtls
-    EMBED_FILES "../assets/audio/startup.adpcm"
-    EMBED_TXTFILES "eva_radio_setup.html"
+    SRCS "main.c" "eva_paint.c" "eva_settings.c" "eva_settings_store.c"
+         "eva_online.c" "eva_directory.c" "eva_services.c" "eva_network.c" "eva_fm.c" "eva_music.c"
+         "eva_adpcm.c" "eva_logo_assets.c" "eva_radio_player.c" "eva_radio_stream.c"
+         "music/music_lyrics.c" "music/music_playback_order.c"
+         "music/netease_direct_adapter.c" "music/music_artwork.c" "music/music_cover_png.c"
+         "music/music_artwork_policy.c" "music/music_provider.c" "music/music_qr_image.c"
+    INCLUDE_DIRS "." "music"
+    REQUIRES bsp esp_wifi esp_http_server esp_http_client esp_netif nvs_flash json esp_audio_codec
+        mbedtls esp_timer lwip esp_app_format esp_event esp_hw_support audio_stream bounded_http
+        netease_client netease_direct_client qqmusic_direct_client
+    EMBED_FILES "../assets/audio/startup.adpcm" "online_assets/online.bin"
+    EMBED_TXTFILES "eva_setup.html"
 )
-# 放在组件注册后，避开 ESP-IDF 仅收集依赖的早期脚本阶段。
-add_custom_target(eva_web_ui_check
-    COMMAND "${PYTHON}" "${CMAKE_CURRENT_LIST_DIR}/../tools/check_web_ui.py"
-    VERBATIM
-)
-add_dependencies(${COMPONENT_LIB} eva_web_ui_check)
-
-# 包括直接 idf.py build 在内，所有构建都必须符合仓库配置。
+target_compile_definitions(${COMPONENT_LIB} PRIVATE EVA_ONLINE=1)
+if(EVA_DEVICE_TEST)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE EVA_DEVICE_TEST=1)
+endif()
 add_custom_target(eva_sdkconfig_check
     COMMAND "${PYTHON}" "${CMAKE_CURRENT_LIST_DIR}/../tools/check_sdkconfig.py"
         --defaults "${CMAKE_CURRENT_LIST_DIR}/../sdkconfig.defaults" --config "${SDKCONFIG}"

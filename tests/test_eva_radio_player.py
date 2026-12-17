@@ -7,8 +7,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_network_jitter_does_not_block_buffered_audio(tmp_path):
-    compiler = shutil.which('cc')
+@pytest.mark.parametrize("online", [False, True])
+def test_network_jitter_does_not_block_buffered_audio(tmp_path, online):
+    compiler = shutil.which('cc') or shutil.which('gcc')
     if compiler:
         cc = [compiler]
     else:
@@ -22,11 +23,15 @@ def test_network_jitter_does_not_block_buffered_audio(tmp_path):
     start = source.index('typedef struct {\n    int64_t started_us;')
     end = source.index('} stream_diagnostics_t;', start) + len('} stream_diagnostics_t;')
     diagnostics = source[start:end]
-    start = source.index('static esp_err_t play_stream(')
-    end = source.index('\nstatic void radio_task(', start)
-    (tmp_path / 'radio_player_under_test.inc').write_text(diagnostics + '\n' + source[start:end])
+    if online:
+        cc += ['-DEVA_ONLINE', '-pthread']
+        limits = source[source.index('#define INPUT_SIZE'):source.index('#else', source.index('#define INPUT_SIZE'))]
+        (tmp_path / 'radio_limits.inc').write_text(limits)
+    start = source.index('static esp_err_t http_event(')
+    end = source.index('\nesp_err_t eva_radio_open(', start)
+    (tmp_path / 'radio_player_under_test.inc').write_text(diagnostics + '\n' + source[start:end] + '\n#endif\n')
     binary = tmp_path / 'radio_player'
     subprocess.run(cc + ['-I' + str(tmp_path), '-I' + str(ROOT / 'main'),
                         str(ROOT / 'tests/test_eva_radio_player.c'),
                         str(ROOT / 'main/eva_radio_stream.c'), '-o', str(binary)], check=True)
-    subprocess.run([str(binary)], check=True)
+    subprocess.run([str(binary)], check=True, timeout=10)

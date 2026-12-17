@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="752" height="320" viewBox="0 0 752 320" role="img" aria-labelledby="title desc">
+  <title id="title">EVA 在线版布局参考，单屏 240 × 320</title>
+  <desc id="desc">从左到右为主页的听歌选项、同步歌词页与电台城市消歧页。文字、封面和状态值仅示意布局。</desc>
+  <!-- 手绘矢量示意。采用阅读设备的系统字体，不包含固件字库或字体导出的图形。 -->
+  <style>
+    text { font: bold 14px "Noto Sans CJK SC", sans-serif; fill: #ff8800 }
+    .type { font: 900 17px "Nimbus Roman", "Times New Roman", serif }
+    .small { font: bold 12px "DejaVu Sans Mono", monospace }
+    .large { font-size: 20px }
+    .center { text-anchor: middle }
+    .edge { stroke: #ff8800; fill: none }
+    .panel { stroke: #ff8800; fill: #5b7337 }
+    .hot { fill: #e9004d }
+    .ink { fill: #000 }
+  </style>
+  <defs>
+    <g id="base">
+      <rect width="240" height="320" class="ink"/>
+      <g transform="translate(.5 .5)">
+        <rect class="panel" x="4" y="14" width="131" height="33"/>
+        <rect class="edge" x="142" y="12" width="93" height="43"/>
+        <rect class="edge" x="142" y="63" width="93" height="29"/>
+        <path class="edge" d="M149 34h43v14h-43zM193 38h2v6h-2z"/>
+      </g>
+      <text class="type center" x="70" y="37" textLength="119" lengthAdjust="spacingAndGlyphs">EVANGELION</text>
+      <text class="small center" x="189" y="28" textLength="80" lengthAdjust="spacingAndGlyphs">INT. BATTERY</text>
+      <path fill="#ff8800" d="M152 37h7v9h-7zM162 37h7v9h-7zM172 37h7v9h-7z"/>
+      <text class="small" x="203" y="46">75%</text>
+      <path fill="#5b7337" d="M3 313h234v2H3z"/>
+    </g>
+    <g id="arrows" class="hot">
+      <path d="M8 0l14 -13v26zM25 0l14 -13v26z"/>
+    </g>
+    <g id="strip">
+      <rect x="3.5" y="258.5" width="233" height="44" class="panel"/>
+    </g>
+    <g id="row">
+      <rect x="5.5" y=".5" width="229" height="30" class="edge"/>
+    </g>
+  </defs>
+  <rect width="752" height="320" fill="#242424"/>
+  <g id="home">
+    <use xlink:href="#base"/>
+    <text x="9" y="71" class="type">SYSTEM</text>
+    <text x="9" y="89" class="small">01 / 03</text>
+    <text x="189" y="83" class="small center">MAIN MENU</text>
+    <use xlink:href="#arrows" transform="translate(4 151)"/>
+    <use xlink:href="#arrows" transform="translate(236 151) scale(-1 1)"/>
+    <g transform="translate(72 102)">
+      <path d="M8 59V42a40 38 0 0 1 80 0v17" stroke="#ff8800" stroke-width="7" fill="none"/>
+      <path d="M17 42a31 29 0 0 1 62 0" fill="none" stroke="#5b7337" stroke-width="3"/>
+      <path d="M2 48h13v32H7l-5-8zM94 48H81v32h8l5-8zM18 43h7v41h-7zM78 43h-7v41h7z" fill="#ff8800"/>
+      <path d="M40 44l24-7v27h-5V48l-14 4v18h-5z" fill="#ff8800"/>
+      <ellipse cx="37" cy="71" rx="8" ry="6" fill="#ff8800"/>
+      <ellipse cx="56" cy="65" rx="8" ry="6" fill="#ff8800"/>
+    </g>
+    <g class="center">
+      <text x="120" y="217" class="large">听 歌</text>
+      <text x="120" y="237" class="type">MUSIC PLAYER</text>
+      <path class="hot" d="M99 245h10v6H99z"/>
+      <path fill="#5b7337" d="M115 245h10v6h-10zM131 245h10v6h-10z"/>
+      <use xlink:href="#strip"/>
+      <path class="ink" d="M7 264h110v33H7zM123 264h110v33H123z"/>
+      <text x="62" y="286">上下选择</text><text x="178" y="286">OK 进入</text>
+    </g>
+  </g>
+  <g id="lyrics" transform="translate(256)">
+    <use xlink:href="#base"/>
+    <text class="type" x="9" y="71">PLAYING</text>
+    <text class="small" x="9" y="89">SHUFFLE</text>
+    <text class="small center" x="189" y="83">NETEASE</text>
+    <rect x="5.5" y="101.5" width="59" height="59" class="panel"/>
+    <circle cx="35" cy="131" r="23" class="ink"/>
+    <circle cx="35" cy="131" r="17" class="edge"/>
+    <circle cx="35" cy="131" r="7" class="hot"/>
+    <text x="74" y="123" class="large">歌曲名称</text>
+    <text x="75" y="142">歌手名称</text>
+    <text x="75" y="159" class="small">01:36 / 04:00</text>
+    <path fill="#5b7337" d="M5 170h230v4H5z"/>
+    <path fill="#ff8800" d="M5 170h92v4H5z"/>
+    <g class="center">
+      <text x="120" y="195">上一行歌词</text>
+      <rect x="5.5" y="202.5" width="229" height="26" class="edge"/>
+      <path class="hot" d="M13 209l10 7-10 7z"/>
+      <text x="120" y="221" style="font-size:16px">当前同步歌词</text>
+      <text x="120" y="249">下一行歌词</text>
+      <use xlink:href="#strip"/>
+      <path class="ink" d="M6 266h52v30H6zM124 266h52v30h-52zM183 266h52v30h-52z"/>
+      <rect class="hot" x="65" y="266" width="52" height="30"/>
+      <text x="32" y="286" class="small">PREV</text><text x="91" y="286" class="small ink">PLAY</text>
+      <text x="150" y="286" class="small">NEXT</text><text x="209" y="286" class="small">PAUSE</text>
+    </g>
+  </g>
+  <g id="cities" transform="translate(512)">
+    <use xlink:href="#base"/>
+    <text x="9" y="71" class="type">CITY SEARCH</text>
+    <text x="9" y="89" class="small">SZ / 02 OF 05</text>
+    <text x="189" y="83" class="small center">RADIO</text>
+    <use xlink:href="#row" y="103"/>
+    <rect x="5.5" y="139.5" width="229" height="30" fill="#5b7337" stroke="#e9004d"/>
+    <path d="M14 148l9 6-9 6z" class="hot"/>
+    <use xlink:href="#row" y="175"/><use xlink:href="#row" y="211"/><use xlink:href="#row" y="247"/>
+    <text x="32" y="124">朔州</text><text x="183" y="124">山西</text>
+    <text x="32" y="160">苏州</text><text x="183" y="160">江苏</text>
+    <text x="32" y="196">宿州</text><text x="183" y="196">安徽</text>
+    <text x="32" y="232">随州</text><text x="183" y="232">湖北</text>
+    <text x="32" y="268">深圳</text><text x="183" y="268">广东</text>
+    <text class="center" x="120" y="301">OK 选城　双击 OK 返回</text>
+  </g>
+</svg>

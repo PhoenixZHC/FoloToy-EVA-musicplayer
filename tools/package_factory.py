@@ -116,6 +116,9 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--idf-path', type=Path, default=os.environ.get('IDF_PATH'))
     args = parser.parse_args()
+    table = args.build / 'partition_table/partition-table.bin'
+    if table.exists() and b'eva_data\0' in table.read_bytes():
+        parser.error('Online layout detected. Use tools/package_online.py instead of the 1.x FAT packager.')
     if not args.idf_path:
         parser.error('Activate ESP-IDF or provide --idf-path')
     for path in [args.output, args.output.with_suffix('.music.bin'),

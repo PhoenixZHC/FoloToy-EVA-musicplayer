@@ -2,32 +2,26 @@
 
 ## Project Structure & Module Organization
 
-This repository is an ESP-IDF application project for the ESP32-C3-based FoloToy AI Passport. The current app boots directly into an EVA-style local music player with integrated internet radio and Chinese settings; the original hardware demo files remain as BSP references.
+This repository is an ESP-IDF application project for the ESP32-C3-based FoloToy AI Passport. Version 2.0.0 opens a three-icon launcher for online music, radio and settings. See [current documentation](docs/README.md).
 
-- `components/bsp/include/`: public BSP APIs and the hardware pin/configuration source of truth (`bsp_pins.h`).
-- `components/bsp/src/`: display, button, audio, battery, and shared-I2C implementations.
-- `main/`: EVA player/shared UI, MP3 radio and city catalog, Chinese settings, dynamic FAT music catalog, open Wi-Fi upload/setup pages and codec, generated UI assets, and legacy `demo_*.c` hardware references.
-- `tests/`: host-side tests for player state, FAM1/ADPCM, catalog recovery, HTTP revisions, browser requests, packaging, clock, title layout, generated assets, radio streams/catalog/setup, and settings.
-- `tools/`: local font/audio preparation, radio source sampling, Linux IDF entrypoint, and optional deletable-preset/full-image packaging; generated assets and `release/` remain Git-ignored.
-- `docs/`: hardware, architecture, asset, release, and contribution documentation.
-- `sdkconfig.defaults`: reproducible target, console, LVGL, and memory defaults.
-- `README.md`: current application behavior, build instructions, asset policy, and validation notes.
+- `components/bsp/` contains shared hardware drivers. Keep pin definitions in `bsp_pins.h`.
+- `components/audio_stream/`, `bounded_http/` and the music clients implement online transport and audio.
+- `main/` contains navigation, RGB565 rendering, playback, settings, city lookup and provisioning. See `main/CMakeLists.txt` for the active files. Local MP3, upload and fixed station code remains for historical tests.
+- `tests/`, `tests/online/`, `tools/` and `docs/` contain host tests, preparation, packaging, verification and dated evidence.
 
 Keep reusable hardware logic in `components/bsp`; keep player UI and playback behavior in `main`. Font-derived application assets are generated locally from a builder-supplied font and are excluded from Git; see `docs/ASSET_PREPARATION.md`.
 
 ## Build, Test, and Development Commands
 
-Use ESP-IDF 5.5.x. On a fresh checkout, first prepare a local startup clip and font assets using `docs/ASSET_PREPARATION.md`:
+Use ESP-IDF 5.5.4 and the [asset preparation steps](docs/ASSET_PREPARATION.md). On the configured Ubuntu host use an isolated build with repository defaults. Never reuse a historical root sdkconfig.
 
 ```bash
-# First activate ESP-IDF 5.5.x for your local shell.
-idf.py set-target esp32c3     # Configure a fresh checkout
-idf.py build                  # Compile firmware and validate dependencies
-idf.py flash monitor          # Flash the connected board and open logs
-idf.py fullclean              # Remove generated build state when configuration is stale
+.venv/bin/python tools/prepare_online.py
+.venv/bin/python tools/idf_linux.py -B build_online_check -DEVA_DEVICE_TEST=OFF build size
+.venv/bin/python tools/check_online_build.py build_online_check
 ```
 
-Host-side Python, C, and JavaScript tests exist under `tests/`. Treat a clean `idf.py build` and relevant host tests as the minimum automated check. For device changes, use the acceptance items in `docs/AI_HARDWARE_DEVELOPMENT_GUIDE.md` and distinguish earlier device checks from the current build.
+Follow [CONTRIBUTING.md](CONTRIBUTING.md) for host dependencies and regression commands. Keep serial test builds separate. See [hardware guide](docs/AI_HARDWARE_DEVELOPMENT_GUIDE.md) for acceptance.
 
 ## Coding Style & Naming Conventions
 
@@ -43,8 +37,6 @@ History follows Conventional Commit-style subjects such as `feat(player): ...`, 
 
 ## Current Navigation and Delivery
 
-As of 2026-11-10 (formal 1.2.2), long UP switches local/radio, long DOWN opens or leaves the hotspot, and long OK opens/saves settings. Double OK on radio opens city/station selection; long DOWN inside lists returns one level. Volume is edited in settings alongside brightness and screen-off; version is read-only. The navigation harness extracts production functions and runs through tests/test_eva_navigation.py.
+UP/DOWN move between home icons. OK enters. Double OK goes back, and long OK opens settings from playback. Long UP/DOWN changes volume during playback. Double UP manages a radio favorite. See [controls and Wi-Fi](docs/USER_GUIDE.zh_CN.md).
 
-Start documentation lookup at docs/README.md. Keep dated hardware records separate; current evidence is docs/HARDWARE_TEST_20261103.md. Clean complete images are local 8 MiB artifacts with blank NVS/music; never substitute a device dump or commit release/ outputs. Preparing a complete image does not authorize flashing it or clearing device data.
-
-On this Ubuntu workstation use .venv/bin/python tools/idf_linux.py build size with isolated build_linux_repo/sdkconfig. Every build checks repository defaults and generated page integrity. Never reuse historical root configuration or outputs. NERV screensaver has a switch and independent 10–100% brightness. Formal 1.2.2 adds Nantong FM92.9 and FM91.8 (20 cities/91 stations). Build/package and host stream sampling passed; no new device playback check was performed. Earlier device playback evidence belongs to 1.2.0-dev; do not transfer that acceptance to the added stations.
+Keep dated device evidence separate from host results. See [latest device record](docs/EVA_BUFFER_RETEST.md) and [release checks](docs/RELEASING.md). The 2.x layout overlaps 1.x song storage. Verify identity and the physical partition table before applying an app-only update. Never substitute a device dump for a clean full image or commit release outputs. Packaging does not authorize flashing or clearing device data.

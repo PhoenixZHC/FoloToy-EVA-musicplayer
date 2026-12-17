@@ -1,5 +1,31 @@
 #include "eva_radio_stream.h"
+#include <stdio.h>
 #include <string.h>
+
+bool eva_radio_backup_url(const char *url, unsigned attempt, char *out, size_t capacity)
+{
+    static const char *const hosts[] = {"lhttp.qtfm.cn", "lhttp-hw.qtfm.cn", "lhttp.qingting.fm"};
+    if (!url || !out || !capacity || !attempt) return false;
+    const char *host = !strncmp(url, "https://", 8) ? url + 8 :
+                       !strncmp(url, "http://", 7) ? url + 7 : NULL;
+    if (!host) return false;
+    const char *path = strchr(host, '/');
+    if (!path || strncmp(path, "/live/", 6)) return false;
+    unsigned origin = 0;
+    while (origin < 3 && (strlen(hosts[origin]) != (size_t)(path - host) ||
+                         memcmp(hosts[origin], host, path - host))) origin++;
+    if (origin == 3) return false;
+    const char *id = path + 6;
+    size_t digits = strspn(id, "0123456789");
+    if (!digits || digits > 12 || strcmp(id + digits, "/64k.mp3")) return false;
+    // 24k 端点实测为 32 kbps MP3。始终沿用原台号，不保存临时线路。
+    unsigned node = attempt % 3;
+    if (!node) return false;
+    const char *backup = node == 1 ? (origin == 1 ? hosts[0] : hosts[1]) :
+                                     (origin == 1 ? hosts[1] : hosts[0]);
+    int n = snprintf(out, capacity, "https://%s/live/%.*s/24k.mp3", backup, (int)digits, id);
+    return n > 0 && (size_t)n < capacity;
+}
 
 void eva_radio_icy_init(eva_radio_icy_t *state, uint32_t interval)
 {

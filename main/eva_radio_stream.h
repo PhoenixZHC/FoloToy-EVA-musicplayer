@@ -17,3 +17,5 @@ size_t eva_radio_icy_filter(eva_radio_icy_t *state, uint8_t *data, size_t len);
 size_t eva_radio_mp3_frame_size(const uint8_t *data, size_t len);
 bool eva_radio_credentials_valid(const char *ssid, const char *password);
 uint32_t eva_radio_retry_delay_ms(unsigned attempt);
+/* 仅识别公开的同台 MP3 路径，未知主机、带参或签名地址保持原样。 */
+bool eva_radio_backup_url(const char *url, unsigned attempt, char *out, size_t capacity);
